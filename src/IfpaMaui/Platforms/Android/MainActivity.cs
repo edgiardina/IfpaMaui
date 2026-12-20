@@ -1,7 +1,10 @@
 ﻿using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Content.Res;
+using Android.Graphics.Drawables;
 using Android.OS;
+using Android.Util;
 using CommunityToolkit.Mvvm.Messaging;
 using Ifpa.Models;
 using Ifpa.Platforms.Android.Widgets;
@@ -61,6 +64,28 @@ public class MainActivity : MauiAppCompatActivity
             });
 
         HandleIntent(Intent);
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+
+        // MAUI calls Platform.OnResume without the activity, so an app shortcut that cold starts the app
+        // gets dropped. Pass the activity so Essentials can read the launch intent. Reopening from Recents
+        // redelivers that intent, so skip it then.
+        if (Intent?.Flags.HasFlag(ActivityFlags.LaunchedFromHistory) != true)
+            Platform.OnResume(this);
+    }
+
+    public override void OnConfigurationChanged(Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+
+        // We handle UiMode changes ourselves, so Android doesn't recreate the activity and the window keeps
+        // the old theme's background. It shows through the transparent navigation bar.
+        using var background = new TypedValue();
+        if (Theme?.ResolveAttribute(global::Android.Resource.Attribute.ColorBackground, background, true) == true)
+            Window?.SetBackgroundDrawable(new ColorDrawable(new global::Android.Graphics.Color(background.Data)));
     }
 
     protected override void OnDestroy()
