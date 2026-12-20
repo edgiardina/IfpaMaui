@@ -8,6 +8,8 @@ namespace Ifpa;
 
 public partial class AppShell : Shell
 {
+    private StatusBarBehavior statusBarBehavior;
+
     public AppShell()
     {
         InitializeComponent();
@@ -58,11 +60,22 @@ public partial class AppShell : Shell
         if (DeviceInfo.Platform != DevicePlatform.Android)
             return;
 
-        var resources = Application.Current!.Resources;
-        var behavior = new StatusBarBehavior();
-        behavior.SetAppTheme(StatusBarBehavior.StatusBarStyleProperty, StatusBarStyle.DarkContent, StatusBarStyle.LightContent);
-        behavior.SetAppTheme(StatusBarBehavior.StatusBarColorProperty, (Color)resources["BarBackgroundColor"], (Color)resources["BarBackgroundColorDark"]);
-        Behaviors.Add(behavior);
+        statusBarBehavior = new StatusBarBehavior();
+        UpdateStatusBarTheme(Application.Current!.RequestedTheme);
+        Behaviors.Add(statusBarBehavior);
+
+        // SetAppTheme would only apply the startup theme: a Behavior isn't an Element, so its
+        // AppThemeBinding never hears about theme changes.
+        Application.Current.RequestedThemeChanged += OnRequestedThemeChanged;
+    }
+
+    private void OnRequestedThemeChanged(object sender, AppThemeChangedEventArgs e) => UpdateStatusBarTheme(e.RequestedTheme);
+
+    private void UpdateStatusBarTheme(AppTheme theme)
+    {
+        var isDark = theme == AppTheme.Dark;
+        statusBarBehavior.StatusBarColor = (Color)Application.Current!.Resources[isDark ? "BarBackgroundColorDark" : "BarBackgroundColor"];
+        statusBarBehavior.StatusBarStyle = isDark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent;
     }
 
     protected override async void OnNavigating(ShellNavigatingEventArgs args)
