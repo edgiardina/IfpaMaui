@@ -15,9 +15,7 @@
                         SelectedItem="{Binding SelectedTournamentCard, Mode=TwoWay}">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ifpawppr:PlayerCard">
-                    <!-- TODO: Revert Fixed Height Request and line break mode when this bug is fixed
-                                               https://github.com/dotnet/maui/issues/16877 -->
-                    <StackLayout HeightRequest="56">
+                    <StackLayout>
                         <Grid ColumnSpacing="10"
                               ColumnDefinitions="*, 120">
                             <StackLayout Grid.Column="0"

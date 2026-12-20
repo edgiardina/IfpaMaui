@@ -48,7 +48,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("tournament-info", typeof(TournamentInfoPage));
     }
 
-    // Workaround: MAUI 10.0.100 sets Android status bar icons to the wrong contrast. Android only.
+    // Paints the Android status bar to match the nav bar. Without this, MAUI 11 picks readable icons
+    // but leaves the bar in the default Material surface color.
     // Added in code, not XAML: an Android-only <OnPlatform x:TypeArguments="Behavior"> has no
     // value on iOS, and Release (compiled) XAML then tries to create the abstract Behavior
     // type and crashes AppShell at launch.
@@ -91,30 +92,5 @@ public partial class AppShell : Shell
         token?.Complete();
 
         await Task.CompletedTask;
-    }
-    // TODO: this is a hack to get the correct tab to show when navigating to a page
-    // https://github.com/dotnet/maui/issues/16568
-    public void ConfirmSelectedTabIsCorrect(string route)
-    {
-        if (route.Contains("rankings"))
-        {
-            MainTabBar.CurrentItem = RankingsTab;
-        }
-        else if (route.Contains("champ-series-list"))
-        {
-            MainTabBar.CurrentItem = ChampionshipSeriesTab;
-        }
-        else if (route.Contains("calendar"))
-        {
-            MainTabBar.CurrentItem = CalendarTab;
-        }
-        else if (route.Contains("my-stats"))
-        {
-            MainTabBar.CurrentItem = MyStatsTab;
-        }
-        else if (route.Contains("more"))
-        {
-            MainTabBar.CurrentItem = MoreTab;
-        }
     }
 }

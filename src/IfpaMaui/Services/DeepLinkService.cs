@@ -88,17 +88,7 @@ namespace Ifpa.Services
 
         private async Task NavigateToRoute(string route)
         {
-            await _dispatcher.DispatchAsync(async () =>
-            {
-                var shell = (AppShell)Shell.Current;
-                shell.ConfirmSelectedTabIsCorrect(route);
-                await Task.Delay(100); // Reduced delay for tab selection
-                await Shell.Current.GoToAsync(route);
-
-                // Double check tab selection after navigation
-                await Task.Delay(100);
-                shell.ConfirmSelectedTabIsCorrect(route);
-            });
+            await _dispatcher.DispatchAsync(() => Shell.Current.GoToAsync(route));
         }
     }
 }
