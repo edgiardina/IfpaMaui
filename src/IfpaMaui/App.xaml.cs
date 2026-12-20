@@ -88,6 +88,8 @@ public partial class App : Application
     {
         if (Current is App app)
         {
+            // On a cold start the action arrives before Shell's first navigation, which would undo ours.
+            await app.shellReady.Task;
             await app.DeepLinkService.HandleAppAction(appAction.Id);
         }
     }

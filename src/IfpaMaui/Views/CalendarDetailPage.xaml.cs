@@ -22,6 +22,9 @@ namespace Ifpa.Views
 
             sheet.IsOpen = true;
 
+            Shell.Current.Navigated -= OnShellNavigated;
+            Shell.Current.Navigated += OnShellNavigated;
+
             try
             {               
                 await ViewModel.ExecuteLoadItems();
@@ -64,6 +67,14 @@ namespace Ifpa.Views
         {
             base.OnDisappearing();
             sheet.IsOpen = false;
+            Shell.Current.Navigated -= OnShellNavigated;
+        }
+
+        // On Android, a link that jumps to another tab doesn't raise Disappearing here, and the sheet is its
+        // own window, so it would stay on top of the new page. Reopen it when the user comes back to this tab.
+        private void OnShellNavigated(object sender, ShellNavigatedEventArgs e)
+        {
+            sheet.IsOpen = Shell.Current.CurrentPage == this;
         }
     }
 }
